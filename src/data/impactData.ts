@@ -456,19 +456,6 @@ export const TEAM_MEMBERS: TeamMember[] = [
     domain: 'Executive Leadership'
   },
   {
-    id: 'team-2',
-    name: 'Ms. Lipika Parida',
-    role: 'Co-Founder & Strategy Lead',
-    chapter: 'Global HQ',
-    university: 'ImpactX Global',
-    bio: 'Leading organizational strategy, digital experiences, ecosystem growth, and cross-functional execution to transform ambitious ideas into reality. Transforming ideas into scalable initiatives that empower students to build real-world impact across disciplines.',
-    quote: 'Innovation begins when curiosity is given the courage to act.',
-    avatar: '/people-lipika.jpg',
-    linkedin: 'https://www.linkedin.com/in/lipikaparida3',
-    instagram: 'https://instagram.com/lipikaprda',
-    domain: 'Strategy & Growth'
-  },
-  {
     id: 'team-3',
     name: 'Mr. Sourav Panda',
     role: 'Chief Operating Officer (COO)',

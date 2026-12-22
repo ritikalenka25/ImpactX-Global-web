@@ -3,6 +3,8 @@ import { motion } from 'motion/react';
 import { TEAM_MEMBERS } from '../data/impactData';
 
 export const OurStorySection: React.FC = () => {
+  const founderCards = TEAM_MEMBERS.filter((member) => member.id === 'team-1');
+
   return (
     <section
       id="story"
@@ -68,9 +70,9 @@ export const OurStorySection: React.FC = () => {
             </motion.div>
           </div>
 
-          {/* Right: founder cards */}
+          {/* Right: founder card */}
           <div className="space-y-4">
-            {TEAM_MEMBERS.slice(0, 2).map((member, i) => (
+            {founderCards.map((member, i) => (
               <motion.div
                 key={member.id}
                 initial={{ opacity: 0, x: 24 }}
