@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local deployment archive
+impactx-production-upload.zip
+!.env.proof.example

@@ -1,208 +1,84 @@
-import React, { useState, useEffect } from 'react';
-import { AnimatePresence } from 'motion/react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
+import { proofRoutes } from './proof/routes';
+import { LaneProvider, useLane } from './lanes/LaneContext';
+import { LaneSwitcher } from './lanes/LaneSwitcher';
+import { LaneCursor } from './lanes/LaneCursor';
+import { routeTitles, routeFaqs } from './proof/metadata';
+import './experience/index.css';
+import './experience/experience.css';
+import './experience/design-system.css';
+import './experience/refinements.css';
+import './experience/home-composure.css';
+import './lanes/lanes.css';
+import './lanes/cursor-picker.css';
 
-// ─── Core layout ──────────────────────────────────────────────────────────────
-import { Navbar } from './components/Navbar';
-import { Footer } from './components/Footer';
+const Home = lazy(() => import('./experience/pages/Home'));
+const Chapter = lazy(() => import('./experience/pages/ChapterOne'));
+const Stories = lazy(() => import('./experience/pages/ImpactStories'));
+const Scorecards = lazy(() => import('./experience/pages/Scorecards'));
+const Proof = lazy(() => import('./proof/ProofPages').then(m => ({default:m.ProofPage})));
+const OriginalStory = lazy(() => import('./components/OurStoryPage').then(m => ({default:m.OurStoryPage})));
+const Testimonials = lazy(() => import('./components/TestimonialsPage').then(m => ({default:m.TestimonialsPage})));
 
-// ─── Homepage sections (redesigned) ──────────────────────────────────────────
-import { Hero } from './components/Hero';
-import { OurStorySection } from './components/OurStorySection';
-import { Programmes } from './components/Programmes';
-import { HowItWorks } from './components/HowItWorks';
-import { DomainsSection } from './components/DomainsSection';
-import { WhyImpactX } from './components/WhyImpactX';
-import { CommunitySection } from './components/CommunitySection';
-import { ContactSection } from './components/ContactSection';
-
-// ─── Dedicated sub-pages ──────────────────────────────────────────────────────
-import { TestimonialsPage } from './components/TestimonialsPage';
-import { OurStoryPage } from './components/OurStoryPage';
-
-// ─── Alumni system (preserved) ───────────────────────────────────────────────
-import { AlumniCardStudio } from './components/alumni/AlumniCardStudio';
-import { AlumniAuthModal } from './components/alumni/AlumniAuthModal';
-import { ApplicationModal } from './components/ApplicationModal';
-import { AlumniCardConfig } from './types';
-import { ProgrammeTier } from './config/applicationConfig';
-
-// ─── Ambient background (kept — but Hogwarts / magic cursor removed) ─────────
-import { AcademyBackground } from './components/AcademyBackground';
-
-type Page = 'home' | 'testimonials' | 'story';
-
-export default function App() {
-  const [currentPage, setCurrentPage] = useState<Page>('home');
-  const [activeSection, setActiveSection] = useState('hero');
-
-  // Alumni card studio state (preserved from original)
-  const [isCardStudioOpen, setIsCardStudioOpen] = useState(false);
-  const [cardStudioPrefill, setCardStudioPrefill] = useState<Partial<AlumniCardConfig> | undefined>(undefined);
-  const [isAlumniAuthOpen, setIsAlumniAuthOpen] = useState(false);
-  const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
-  const [selectedTier, setSelectedTier] = useState<ProgrammeTier | undefined>(undefined);
-
-  // Active section tracker via IntersectionObserver (only runs on home page)
-  useEffect(() => {
-    if (currentPage !== 'home') return;
-
-    const sectionIds = [
-      'hero',
-      'story',
-      'programmes',
-      'how-it-works',
-      'domains',
-      'why-us',
-      'community',
-      'contact',
-    ];
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-            break;
-          }
-        }
-      },
-      { rootMargin: '-20% 0px -60% 0px', threshold: 0 }
-    );
-
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, [currentPage]);
-
-  // Page navigation handler
-  const handleNavigate = (page: string) => {
-    setCurrentPage(page as Page);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleOpenApply = () => {
-    setIsApplyModalOpen(true);
-  };
-
-  const handleOpenApplyTier = (tier: ProgrammeTier) => {
-    setSelectedTier(tier);
-    setIsApplyModalOpen(true);
-  };
-
-  const handleOpenCardStudio = (prefill?: Partial<AlumniCardConfig>) => {
-    setCardStudioPrefill(prefill);
-    setIsCardStudioOpen(true);
-  };
-
-  // ─── Our Story dedicated page ────────────────────────────────────────────────
-  if (currentPage === 'story') {
-    return (
-      <div className="min-h-screen bg-[#03040C] text-[#F7F4EE] font-sans selection:bg-[#C8A96A]/30 selection:text-[#C8A96A] antialiased relative overflow-x-hidden">
-        <AcademyBackground />
-        <AnimatePresence mode="wait">
-          <OurStoryPage
-            key="story"
-            onBack={() => handleNavigate('home')}
-          />
-        </AnimatePresence>
-      </div>
-    );
-  }
-
-  // ─── Testimonials dedicated page ─────────────────────────────────────────────
-  if (currentPage === 'testimonials') {
-    return (
-      <div className="min-h-screen bg-[#03040C] text-[#F7F4EE] font-sans selection:bg-[#C8A96A]/30 selection:text-[#C8A96A] antialiased relative overflow-x-hidden">
-        <AcademyBackground />
-        <AnimatePresence mode="wait">
-          <TestimonialsPage
-            key="testimonials"
-            onBack={() => handleNavigate('home')}
-          />
-        </AnimatePresence>
-      </div>
-    );
-  }
-
-  // ─── Home page ────────────────────────────────────────────────────────────────
-  return (
-    <div className="min-h-screen bg-[#03040C] text-[#F7F4EE] font-sans selection:bg-[#C8A96A]/30 selection:text-[#C8A96A] antialiased relative overflow-x-hidden">
-
-      {/* Ambient background layer */}
-      <AcademyBackground />
-
-      {/* Navigation */}
-      <Navbar
-        onOpenApply={handleOpenApply}
-        activeSection={activeSection}
-        onNavigate={handleNavigate}
-        currentPage={currentPage}
-      />
-
-      {/* Main content */}
-      <main className="relative z-10" id="main-content">
-
-        {/* 01. Hero */}
-        <Hero
-          onOpenApply={handleOpenApply}
-          onOpenDomains={() => {
-            const el = document.getElementById('domains');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }}
-        />
-
-        {/* 02. Our Story */}
-        <OurStorySection />
-
-        {/* 03. Programme Tiers — most important section */}
-        <Programmes onApplyTier={handleOpenApplyTier} />
-
-        {/* 04. How It Works */}
-        <HowItWorks />
-
-        {/* 05. Specialised Domains */}
-        <DomainsSection />
-
-        {/* 06. Why ImpactX Global */}
-        <WhyImpactX />
-
-        {/* 07. Community */}
-        <CommunitySection />
-
-        {/* 08. Contact */}
-        <ContactSection />
-
-      </main>
-
-      {/* Footer */}
-      <Footer onOpenApply={handleOpenApply} />
-
-      {/* Alumni Card Studio (preserved) */}
-      <AlumniCardStudio
-        isOpen={isCardStudioOpen}
-        onClose={() => setIsCardStudioOpen(false)}
-        prefill={cardStudioPrefill}
-      />
-
-      {/* Alumni Auth Modal (preserved) */}
-      <AlumniAuthModal
-        isOpen={isAlumniAuthOpen}
-        onClose={() => setIsAlumniAuthOpen(false)}
-        onAuthSuccess={() => {
-          setIsAlumniAuthOpen(false);
-          setIsCardStudioOpen(true);
-        }}
-      />
-
-      {/* Cohort Application Modal */}
-      <ApplicationModal
-        isOpen={isApplyModalOpen}
-        onClose={() => setIsApplyModalOpen(false)}
-      />
-
-    </div>
-  );
+function Brand() { return <Link className="brand" to="/" aria-label="ImpactX Global home"><span className="brand-symbol"><span>X</span></span><span className="brand-wordmark">IMPACTX<span>GLOBAL</span></span></Link>; }
+function Header() {
+  const [open,setOpen] = useState(false);
+  const location = useLocation();
+  useEffect(() => {setOpen(false); window.scrollTo(0,0);}, [location.pathname]);
+  return <header className="site-header"><div className="header-inner"><Brand/>
+    <button className={`menu-toggle${open ? ' is-open' : ''}`} aria-label="Toggle navigation" aria-expanded={open} onClick={()=>setOpen(!open)}><span/><span/></button>
+    <nav className={`main-nav${open ? ' is-open' : ''}`} aria-label="Main navigation">
+      <NavLink to="/" end>Home</NavLink><NavLink to="/black-box">Black Box</NavLink><NavLink to="/scorecards">Scorecard</NavLink><NavLink to="/chapter-1">Chapter 1</NavLink><LaneSwitcher/><Link className="nav-cta" to="/sim/15-min">Enter the sim </Link>
+    </nav></div></header>;
 }
+function ProofRoute() { const path = useLocation().pathname.replace(/\/$/,''); return <Proof path={path}/>; }
+function SceneMotion() {
+  const location = useLocation();
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
+      });
+    }, {threshold: .08});
+    const sections = document.querySelectorAll('main h2, main .pf-main h1, main .intro-rule, main .archive-section-label, main .section-index');
+    sections.forEach(el => { el.classList.add('cinematic-reveal'); observer.observe(el); });
+    return () => observer.disconnect();
+  }, [location.pathname]);
+  return null;
+}
+function Layout() {
+  const {lane} = useLane();
+  const location = useLocation();
+  useEffect(() => {
+    const path = location.pathname.replace(/\/$/, '') || '/';
+    document.title = routeTitles[path] || 'ImpactX Global';
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = 'https://impactxglobal.com' + path;
+    document.querySelectorAll('#impactx-route-schema, script[data-impactx-route-schema]').forEach(el => el.remove());
+    const graph: object[] = [{'@type':'Organization',name:'ImpactX Global',url:'https://impactxglobal.com',logo:'https://impactxglobal.com/impactx-logo.jpg',sameAs:['https://www.instagram.com/impactxglobal','https://www.linkedin.com/company/135644013']}];
+    if (routeFaqs[path]) graph.push({'@type':'FAQPage',mainEntity:routeFaqs[path].map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
+    if (path === '/black-box') graph.push({'@type':'Event',name:'48-Hr Black Box Global Challenge',url:'https://impactxglobal.com/black-box'});
+    if (path === '/sim/15-min') graph.push({'@type':'Event',name:'Survive the Clock workshop',startDate:'2026-12-27',url:'https://impactxglobal.com/sim/15-min'});
+    const script = document.createElement('script');
+    script.type = 'application/ld+json'; script.dataset.impactxRouteSchema = 'true';
+    script.textContent = JSON.stringify({'@context':'https://schema.org','@graph':graph});
+    document.head.append(script);
+    return () => script.remove();
+  }, [location.pathname]);
+  return <div className="app-shell" data-lane={lane.toLowerCase()}><LaneCursor/>{!/^\/(chapter-1|stories|our-story|testimonials)(\/|$)/.test(location.pathname) && <div key={lane} className="lane-atmosphere" aria-hidden="true"/>}<a className="skip-link" href="#main-content">Skip to content</a><Header/>
+    <main id="main-content"><Suspense fallback={<div className="route-loading"/>}><SceneMotion/><Routes>
+      <Route path="/" element={<Home/>}/><Route path="/chapter-1" element={<Chapter/>}/><Route path="/stories" element={<Stories/>}/><Route path="/stories/:id" element={<Stories/>}/>
+      {proofRoutes.filter(p=>p !== '/chapter-1').map(p=><Route key={p} path={p} element={<ProofRoute/>}/>)}
+      <Route path="/blackbox" element={<Navigate to="/black-box" replace/>}/>
+      <Route path="/scorecards" element={<Scorecards/>}/>
+      <Route path="/scorecard/:id" element={<Navigate to="/scorecards" replace/>}/>
+      <Route path="/our-story" element={<div className="legacy-archive"><OriginalStory onBack={()=>window.location.assign('/')}/></div>}/>
+      <Route path="/testimonials" element={<div className="legacy-archive"><Testimonials onBack={()=>window.location.assign('/')}/></div>}/>
+      <Route path="*" element={<section className="not-found page-frame"><h1>Page not found.</h1><Link className="button button-lime" to="/">Return home </Link></section>}/>
+    </Routes></Suspense></main>
+    <footer className="site-footer"><div className="footer-main"><Brand/><p>ImpactX Proof<br/><span>The infrastructure for proving human capability.</span></p><Link className="footer-top" to="/">Home</Link></div><div className="footer-bottom"><span>© {new Date().getFullYear()} ImpactX Global</span><span><Link to="/sponsors">Sponsors</Link> <a href="mailto:impactxglobal26@gmail.com">Contact</a> <a href="https://www.linkedin.com/company/135644013">LinkedIn</a> · <a href="https://www.instagram.com/impactxglobal">Instagram</a></span></div></footer>
+  </div>;
+}
+export default function App() { return <BrowserRouter><LaneProvider><Layout/></LaneProvider></BrowserRouter>; }

@@ -1,13 +1,11 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import {
-  ArrowLeft,
   Sparkles,
   Users,
   Target,
   Rocket,
   Compass,
-  ArrowRight,
   Milestone,
   CheckCircle2,
 } from 'lucide-react';
@@ -105,7 +103,7 @@ export const OurStoryPage: React.FC<OurStoryPageProps> = ({ onBack }) => {
               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-full bg-[#141418] border border-[#C8A96A]/20 text-[#D1CBC0] hover:text-white hover:border-[#C8A96A]/45 transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
               aria-label="Back to home"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              
               Back to Home
             </button>
           </div>
@@ -384,7 +382,7 @@ export const OurStoryPage: React.FC<OurStoryPageProps> = ({ onBack }) => {
             {/* Closing Tagline */}
             <div className="inline-block p-4 sm:p-6 rounded-2xl bg-[#09090E] border border-[#E5C07B]/30 shadow-[0_0_24px_rgba(229,192,123,0.12)]">
               <p className="text-base sm:text-lg lg:text-xl font-mono text-[#F3D088] font-bold tracking-wide">
-                Learn → Build → Lead → Create Impact.
+                Learn. Build. Lead. Create Impact.
               </p>
             </div>
 
@@ -395,7 +393,7 @@ export const OurStoryPage: React.FC<OurStoryPageProps> = ({ onBack }) => {
                 onClick={onBack}
                 className="inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold rounded-full bg-[#E5C07B] text-[#09090D] hover:bg-[#F3D088] transition-all duration-200 cursor-pointer shadow-[0_2px_16px_rgba(229,192,123,0.35)] hover:shadow-[0_4px_24px_rgba(229,192,123,0.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                
                 Back to Home
               </button>
             </div>

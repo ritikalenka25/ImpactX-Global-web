@@ -149,6 +149,7 @@ export type CardDownloadFormat = 'png' | 'jpg' | 'pdf';
 export type AlumniCardTheme = 'obsidian' | 'midnight' | 'forest';
 
 export interface AlumniCardConfig {
+  slug?: string;
   theme: AlumniCardTheme;
   photoUrl: string;
   name: string;

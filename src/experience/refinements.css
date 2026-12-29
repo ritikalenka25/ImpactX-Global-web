@@ -1,0 +1,119 @@
+/* Action links */
+.app-shell .text-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  width:fit-content;max-width:100%;padding:11px 15px;
+  border:1px solid #a99bff55;background:#a99bff0a;color:#f1f2f7;
+  font-size:13px;font-weight:700;line-height:1.35;
+  transition:background .25s var(--cinema-ease),border-color .25s var(--cinema-ease),color .25s var(--cinema-ease)
+}
+.app-shell .text-link:hover{border-color:var(--lime);background:#c6ff0010;color:var(--lime)}
+.app-shell .text-link:focus-visible,.resource-link:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.app-shell .intro-copy .text-link{margin-top:18px}
+.app-shell .impact-home-copy .text-link{margin-top:16px}
+
+/* Give the challenge a single clear starting point. */
+.app-shell .challenge-page{max-width:1000px;margin-inline:auto}
+.challenge-hero{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,230px);
+  align-items:center;gap:clamp(24px,6vw,80px);
+  padding:8px 0 clamp(30px,5vw,60px);border-bottom:1px solid #ffffff1a
+}
+.app-shell .challenge-hero h1{font-size:clamp(45px,7.4vw,94px);line-height:.96;letter-spacing:-.075em;margin:16px 0 18px}
+.challenge-hero .pf-lede{margin:0;max-width:550px;font-size:clamp(16px,1.5vw,19px)}
+.challenge-signal{
+  position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;
+  min-height:165px;padding:18px;border:1px solid #c6ff0040;
+  background:radial-gradient(ellipse at 80% 25%,#c6ff001d,transparent 65%),#11151b
+}
+.challenge-signal span,.challenge-signal i{
+  font:700 10px/1.4 var(--mono-font);letter-spacing:.12em;color:#a7adbb;font-style:normal
+}
+.challenge-signal strong{font:800 clamp(54px,7vw,82px)/1 var(--heading-font);letter-spacing:-.09em;color:#fff}
+.challenge-signal strong span{font:800 .55em/1 var(--heading-font);color:var(--lime);letter-spacing:-.04em}
+.app-shell .challenge-path{padding:clamp(20px,3vw,32px);margin:26px 0 38px;background:linear-gradient(125deg,#171a21,#111418)}
+.challenge-path .pf-kicker{margin:0;color:var(--lime)}
+.app-shell .challenge-steps{margin:20px 0 24px;gap:22px}
+.app-shell .challenge-steps li{gap:12px}
+.app-shell .challenge-steps li:first-child::after{
+  left:auto;right:0;width:clamp(12px,3vw,38px);background:linear-gradient(90deg,#c6ff0050,#ffffff16)
+}
+.challenge-next{display:flex;align-items:center;justify-content:space-between;gap:18px;border-top:1px solid #ffffff17;padding-top:20px}
+.challenge-next p,.challenge-receipt{margin:0;max-width:580px;font-size:15px;line-height:1.65}
+.challenge-next .pf-primary{flex:none}
+.challenge-page > .pf-panel:not(.challenge-path){margin:24px 0}
+.challenge-page > .pf-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+.challenge-page > .pf-form h2,.challenge-page > .pf-form button{grid-column:1/-1}
+.challenge-page > .pf-faq{background:transparent;border:0;border-top:1px solid #ffffff20;padding:24px 0}
+.challenge-page > .pf-faq h2{font-size:clamp(25px,3vw,36px);margin:0 0 18px}
+
+/* Related reading gets its own space below the main task. */
+.app-shell .resource-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));
+  gap:10px;margin-top:44px;padding-top:24px;border-top:1px solid #ffffff20
+}
+.resource-link{
+  display:flex;flex-direction:column;gap:5px;padding:15px 16px;
+  border:1px solid #ffffff21;background:#ffffff05;
+  transition:background .25s var(--cinema-ease),border-color .25s var(--cinema-ease)
+}
+.resource-link strong{color:#f4f4f6;font:750 14px/1.4 var(--heading-font)}
+.resource-link span{color:#aeb3c0;font-size:12px;line-height:1.5}
+.resource-link:hover{border-color:#c6ff0070;background:#c6ff000b}
+@media(max-width:700px){
+  .challenge-hero{grid-template-columns:1fr;gap:18px}
+  .challenge-signal{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:12px 15px}
+  .challenge-signal strong{font-size:32px}
+  .challenge-signal i{display:none}
+  .challenge-next{align-items:flex-start;flex-direction:column}
+  .challenge-page > .pf-form{grid-template-columns:1fr}
+  .app-shell .challenge-steps{gap:12px}
+  .app-shell .challenge-steps li:first-child::after{display:none}
+}
+
+/* Keep the opening composition clear at laptop and tablet widths. */
+.app-shell .home-hero h1{letter-spacing:-.06em;line-height:.91}
+.app-shell .hero-systemline{
+  left:max(32px,calc((100% - 1280px)/2));
+  right:max(32px,calc((100% - 1280px)/2))
+}
+@media(min-width:701px) and (max-width:1000px){
+  .app-shell .home-hero h1{font-size:clamp(76px,11.1vw,112px)}
+  .app-shell .hero-art{right:-12%;width:62%;opacity:.68}
+  .app-shell .hero-description{max-width:420px}
+  .app-shell .hero-actions{gap:12px}
+}
+@media(max-width:700px){
+  .app-shell .hero-systemline{left:18px;right:18px}
+  .app-shell .home-hero h1{font-size:clamp(53px,14vw,96px);letter-spacing:-.055em}
+}
+
+/* Keep the focus control visible on shorter laptop screens. */
+@media(min-width:701px) and (max-width:1000px){
+  .app-shell .home-hero{padding-top:42px;padding-bottom:70px;min-height:calc(100svh - 80px)}
+  .app-shell .hero-copy{padding-block:12px}
+  .app-shell .home-hero h1{font-size:clamp(70px,10.4vw,104px)}
+  .app-shell .hero-copy .eyebrow{margin-bottom:16px}
+  .app-shell .hero-description{margin-top:20px}
+  .app-shell .hero-actions{margin-top:19px}
+  .app-shell .lane-selector{margin-top:18px}
+}
+
+/* Text controls need more room than the original icon controls. */
+.app-shell .page-carousel-controls{gap:8px;letter-spacing:normal;flex-wrap:wrap}
+.app-shell .page-carousel-controls button{
+  width:auto;min-width:62px;height:38px;padding:0 11px;font-size:12px;font-weight:700
+}
+.app-shell .page-carousel-controls button:disabled:hover{background:#ffffff09;color:#fff;border-color:#ffffff38}
+.app-shell .page-carousel-head h2{letter-spacing:-.045em}
+@media(max-width:700px){
+  .app-shell .page-carousel-controls{align-self:flex-start;margin-top:0}
+}
+/* Preserve legibility while the opening scene scrolls away. */
+@supports (animation-timeline: view()){
+  @media(prefers-reduced-motion:no-preference){
+    .app-shell .hero-copy{animation-name:opening-copy-glide}
+    .app-shell .hero-art{animation-name:opening-art-glide}
+  }
+}
+@keyframes opening-copy-glide{to{opacity:.85;translate:0 -10px;filter:none}}
+@keyframes opening-art-glide{to{opacity:.55;scale:.97;filter:none}}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Quote, ChevronDown, ChevronUp, ArrowLeft, Users } from 'lucide-react';
+import { Quote, Users } from 'lucide-react';
 import { TESTIMONIAL_BATCHES, type Batch, type Testimonial } from '../data/testimonialsData';
 import { ImpactXLogo } from './ImpactXLogo';
 
@@ -83,12 +83,12 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ testimonial, index }) => {
           >
             {expanded ? (
               <>
-                <ChevronUp className="w-3.5 h-3.5" />
+                <span aria-hidden="true">−</span>
                 Read Less
               </>
             ) : (
               <>
-                <ChevronDown className="w-3.5 h-3.5" />
+                <span aria-hidden="true">+</span>
                 Read More
               </>
             )}
@@ -201,7 +201,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({ onBack }) =>
               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-full bg-[#141418] border border-[#C8A96A]/20 text-[#D1CBC0] hover:text-white hover:border-[#C8A96A]/45 transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A]"
               aria-label="Back to home"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              
               Back to Home
             </button>
           </div>
@@ -281,7 +281,7 @@ export const TestimonialsPage: React.FC<TestimonialsPageProps> = ({ onBack }) =>
             onClick={onBack}
             className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-full bg-[#C8A96A] text-[#09090D] hover:bg-[#E2C78E] transition-all duration-200 cursor-pointer shadow-[0_2px_12px_rgba(200,169,106,0.3)] hover:shadow-[0_4px_20px_rgba(200,169,106,0.4)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
+            
             Back to Home
           </button>
         </div>

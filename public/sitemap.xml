@@ -6,4 +6,11 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
+  <url><loc>https://impactxglobal.com/chapter-1</loc></url>
+  <url><loc>https://impactxglobal.com/sim/15-min</loc></url>
+  <url><loc>https://impactxglobal.com/proof/6-line-decision-log</loc></url>
+  <url><loc>https://impactxglobal.com/proof/black-box-rubric</loc></url>
+  <url><loc>https://impactxglobal.com/black-box</loc></url>
+  <url><loc>https://impactxglobal.com/case-studies/checkout-crisis-teardown</loc></url>
+  <url><loc>https://impactxglobal.com/sponsors</loc></url>
 </urlset>

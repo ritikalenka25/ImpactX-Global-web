@@ -1,0 +1,64 @@
+.sim-experience{--sim-line:#32373e;--sim-muted:#b4bbc4}
+.sim-opening{display:grid;grid-template-columns:1.15fr .75fr;gap:8%;align-items:center;padding-bottom:42px;border-bottom:1px solid var(--sim-line)}
+.sim-opening h1,.sim-session-head h1,.sim-result h1{font-size:clamp(50px,7.5vw,106px);font-weight:850;letter-spacing:-.085em;line-height:.92;margin:20px 0}
+.sim-opening h1 span{color:#C6FF00}
+.sim-lede,.sim-result>p:not(.pf-kicker){max-width:620px;font-size:clamp(16px,1.6vw,20px);line-height:1.7}
+.sim-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:23px}
+.sim-facts span{padding:8px 10px;border:1px solid var(--sim-line);font:700 10px monospace;letter-spacing:.1em;color:#c4c9d0}
+.sim-clock-art{min-height:250px;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;border:1px solid #393848;background:radial-gradient(ellipse at center,#352568 0%,#161529 38%,#101216 75%)}
+.sim-clock-art:before,.sim-clock-art:after,.sim-clock-ring{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:70%;aspect-ratio:1;border:1px solid #a494ff55;border-radius:50%;transform:translate(-50%,-50%) rotate(-25deg) scaleY(.65)}
+.sim-clock-art:after{width:95%;transform:translate(-50%,-50%) rotate(25deg) scaleY(.65);border-color:#C6FF0038}
+.sim-clock-ring{width:56%;transform:translate(-50%,-50%);border-color:#C6FF0055}
+.sim-clock-art span,.sim-clock-art small{font:700 10px monospace;letter-spacing:.14em;color:#c1bbd6}
+.sim-clock-art strong{font:700 clamp(56px,7vw,100px)/1 monospace;letter-spacing:-.1em;color:white}
+.sim-entry,.sim-workspace{display:grid;grid-template-columns:.75fr 1fr;gap:7%;align-items:start}
+.sim-entry{padding-top:42px}
+.sim-entry h2,.sim-brief h2,.sim-log h2{font-size:clamp(28px,3.7vw,48px);letter-spacing:-.065em;line-height:1.05;margin:10px 0 15px}
+.sim-entry-fields,.sim-log{display:grid;gap:15px}
+.sim-entry-fields{grid-template-columns:1fr 1fr}
+.sim-entry-fields label,.sim-answer{display:grid;gap:8px;color:#e9ebee;font-size:14px;font-weight:650}
+.sim-entry-fields input:not([type=checkbox]),.sim-entry-fields select,.sim-answer textarea{width:100%;min-width:0;padding:12px;border:1px solid #41474f;border-radius:0;background:#111418;color:#fff;font:400 16px/1.5 Inter,Arial,sans-serif}
+.sim-entry-fields .sim-check,.sim-entry-fields .sim-notice,.sim-entry-fields button{grid-column:1/-1}
+.sim-entry-fields button,.sim-log button{justify-self:start}
+.sim-entry-fields .sim-check{display:flex;gap:10px;align-items:center;font-weight:400}
+.sim-check input{width:17px;height:17px;accent-color:#C6FF00}
+.sim-notice{font-size:12px;line-height:1.65;color:#aeb4bd}
+.sim-session-head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:26px}
+.sim-countdown{display:grid;gap:5px;padding:12px 18px;border:1px solid #C6FF0070;background:#C6FF000a;white-space:nowrap}
+.sim-countdown span,.sim-log-head span,.sim-brief-facts span,.sim-receipt span{font:700 10px monospace;letter-spacing:.1em;color:#aeb4bd}
+.sim-countdown strong{font:700 30px/1 monospace;color:#C6FF00}
+.sim-countdown.is-urgent{border-color:#ff9964}.sim-countdown.is-urgent strong{color:#ff9964}
+.sim-brief,.sim-log,.sim-result{border:1px solid var(--sim-line);background:linear-gradient(145deg,#171a20,#101317);padding:clamp(18px,3vw,32px)}
+.sim-brief{position:sticky;top:20px;border-top:2px solid #C6FF00}
+.sim-brief-facts{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0;border-block:1px solid var(--sim-line)}
+.sim-brief-facts div{padding:15px 5px}
+.sim-brief-facts b{display:block;font:700 24px monospace;color:#fff;margin-top:7px}
+.sim-constraint{border-left:2px solid #C6FF00;padding-left:12px;font-size:13px}
+.sim-log-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sim-log-head p{margin:0}.sim-log-head span{color:#C6FF00}
+.sim-progress{height:3px;background:#30343a;margin-bottom:8px}
+.sim-progress i{display:block;height:100%;background:#C6FF00;transition:width .25s ease}
+.sim-answer span{display:flex;align-items:center;gap:10px}
+.sim-answer b{font:700 11px monospace;color:#C6FF00}
+.sim-answer textarea{resize:vertical}
+.sim-answer textarea::placeholder{color:#9098a3}
+.sim-result{max-width:800px;padding:clamp(24px,5vw,60px)}
+.sim-receipt{display:grid;gap:8px;padding:20px;border:1px solid var(--sim-line);margin:24px 0}
+.sim-receipt strong{font:700 19px monospace;color:#C6FF00}
+.sim-receipt time{color:#e1e4e8;font:13px monospace}
+.sim-experience :focus-visible{outline:2px solid #C6FF00;outline-offset:3px}
+@media(max-width:800px){.sim-opening,.sim-entry,.sim-workspace{grid-template-columns:1fr;gap:24px}.sim-clock-art{min-height:175px}.sim-brief{position:static}.sim-session-head h1{font-size:clamp(38px,8vw,66px)}}
+@media(max-width:520px){.sim-entry-fields{grid-template-columns:1fr}.sim-session-head{align-items:flex-start;flex-direction:column}.sim-countdown{position:sticky;top:8px;z-index:4;background:#15191d;width:100%;display:flex;align-items:center;justify-content:space-between}.sim-opening h1,.sim-result h1{font-size:clamp(43px,12vw,68px)}}
+@media(prefers-reduced-motion:reduce){.sim-progress i{transition:none}}
+.pf-shell .sim-opening h1,.pf-shell .sim-session-head h1,.pf-shell .sim-result h1{font-size:clamp(50px,7.5vw,106px);line-height:.92;letter-spacing:-.085em}
+.pf-shell .sim-opening h1 span{color:#C6FF00}
+.pf-shell .sim-lede{max-width:620px;font-size:clamp(16px,1.6vw,20px)}
+.pf-shell .sim-countdown strong{color:#C6FF00}
+.pf-shell .sim-countdown.is-urgent strong{color:#ff9964}
+.challenge-path>div{display:flex;flex-wrap:wrap;gap:10px}
+.challenge-path>div span{padding:10px 14px;border:1px solid #383e45;font-size:13px;color:#bdc2ca}
+.challenge-path>div .is-complete{border-color:#C6FF00;color:#C6FF00}
+.sim-session-head{position:sticky;top:0;z-index:5;background:#0B0D10f5;border-bottom:1px solid #32373e;padding:12px 0}
+.pf-shell .sim-session-head h1{font-size:clamp(30px,4vw,58px);margin:5px 0}
+.sim-session-head .pf-kicker{margin:0}
+@media(max-width:520px){.pf-shell .sim-opening h1,.pf-shell .sim-session-head h1,.pf-shell .sim-result h1{font-size:clamp(42px,11vw,65px)}}

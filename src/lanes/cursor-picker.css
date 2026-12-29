@@ -1,0 +1,102 @@
+/* Workspace picker */
+.lane-picker{position:relative;display:inline-flex;flex:none}
+.lane-picker-trigger{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 10px;
+  min-height:42px;border:1px solid var(--lane-line);background:linear-gradient(120deg,#ffffff0c,#ffffff03);
+  color:#f4f4f7;cursor:pointer;transition:border-color .25s var(--cinema-ease),background .25s var(--cinema-ease)
+}
+.lane-picker-trigger:hover,.lane-picker-trigger[aria-expanded="true"]{border-color:var(--lane-accent);background:#ffffff0b}
+.lane-picker-trigger > span{display:flex;flex-direction:column;gap:2px;text-align:left}
+.lane-picker-trigger small,.lane-picker-heading > span{
+  font:700 9px/1.2 var(--mono-font);letter-spacing:.13em;color:var(--lane-accent)
+}
+.lane-picker-trigger strong{font:750 13px/1.15 var(--heading-font)}
+.lane-picker-glyph{width:19px;height:19px;color:var(--lane-accent);flex:none}
+.lane-picker-chevron{width:15px;height:15px;color:#bbc0cc;transition:transform .3s var(--cinema-ease)}
+.lane-picker-trigger[aria-expanded="true"] .lane-picker-chevron{transform:rotate(180deg)}
+.lane-picker-menu{
+  position:absolute;right:0;top:calc(100% + 10px);z-index:110;width:264px;
+  padding:8px;border:1px solid var(--lane-line);background:#14171d;
+  box-shadow:0 18px 55px #0009,0 0 25px color-mix(in srgb,var(--lane-glow),transparent 90%);
+  animation:picker-arrive .25s var(--cinema-ease) both
+}
+@keyframes picker-arrive{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.lane-picker-heading{display:grid;gap:4px;padding:10px 10px 13px;border-bottom:1px solid #ffffff17;margin-bottom:5px}
+.lane-picker-heading small{color:#a9aebb;font-size:12px;font-weight:500}
+.lane-picker-option{
+  display:flex;align-items:center;gap:11px;width:100%;padding:10px 9px;text-align:left;
+  border:1px solid transparent;background:transparent;color:#d2d5df;cursor:pointer
+}
+.lane-picker-option:hover,.lane-picker-option:focus-visible{background:#ffffff0a;border-color:#ffffff20;outline:none}
+.lane-picker-option[aria-selected="true"]{
+  background:color-mix(in srgb,var(--lane-glow),transparent 90%);border-color:var(--lane-line);color:#fff
+}
+.lane-option-icon{width:34px;height:34px;display:grid;place-items:center;border:1px solid #ffffff20;color:#aeb4c2;flex:none}
+.lane-option-icon svg{width:19px;height:19px}
+.lane-picker-option[aria-selected="true"] .lane-option-icon{border-color:var(--lane-line);color:var(--lane-accent)}
+.lane-option-copy{display:grid;gap:3px;flex:1}
+.lane-option-copy strong{font:750 14px/1.2 var(--heading-font)}
+.lane-option-copy small{font:500 11px/1.3 var(--heading-font);color:#aeb4c2}
+.lane-option-check{color:var(--lane-accent);font-size:15px}
+
+/* The cursor's center is the click hotspot. Native controls keep their cursors. */
+.lane-cursor{display:none}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .lane-cursor{
+    display:block;position:fixed;top:0;left:0;z-index:10001;width:0;height:0;
+    pointer-events:none;opacity:0;will-change:transform
+  }
+  .lane-cursor[data-visible="true"]{opacity:1}
+  body.has-lane-cursor,body.has-lane-cursor *{cursor:none!important}
+  body.has-lane-cursor :is(input,textarea,select,[contenteditable],.cursor-native){cursor:revert!important}
+  .cursor-visual,.cursor-orbit,.cursor-frame,.cursor-center,.cursor-pulse{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none
+  }
+  .cursor-visual{
+    width:42px;height:42px;display:grid;place-items:center;color:var(--lane-accent);
+    transition:scale .22s var(--cinema-ease),color .22s var(--cinema-ease);scale:1
+  }
+  .cursor-orbit{
+    width:100%;height:100%;border:1px solid color-mix(in srgb,var(--lane-accent),transparent 42%);
+    border-radius:50%;box-shadow:0 0 14px color-mix(in srgb,var(--lane-glow),transparent 78%)
+  }
+  .cursor-orbit::before,.cursor-orbit::after{
+    content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:var(--lane-accent);
+    box-shadow:0 0 7px var(--lane-accent)
+  }
+  .cursor-orbit::before{top:-2px;left:calc(50% - 2px)}
+  .cursor-orbit::after{bottom:-2px;left:calc(50% - 2px)}
+  .cursor-frame{width:29px;height:29px;border:1px solid color-mix(in srgb,var(--lane-accent),transparent 65%);border-radius:50%}
+  .cursor-glyph{width:16px;height:16px;opacity:.85}
+  .cursor-center{width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 5px var(--lane-accent)}
+  .app-shell[data-lane="ops"] .cursor-frame{border-radius:3px;rotate:45deg}
+  .app-shell[data-lane="gtm"] .cursor-frame{border-radius:4px;rotate:45deg}
+  .app-shell[data-lane="data"] .cursor-frame{border-radius:2px}
+  .lane-cursor[data-mode="open"] .cursor-visual,.lane-cursor[data-mode="select"] .cursor-visual{scale:1.24;color:var(--lime)}
+  .lane-cursor[data-mode="open"] .cursor-orbit,.lane-cursor[data-mode="select"] .cursor-orbit{border-color:var(--lime)}
+  .cursor-pulse{width:42px;height:42px;border:1px solid var(--lane-accent);border-radius:50%;opacity:0}
+  .cursor-mode{
+    position:absolute;top:20px;left:23px;padding:3px 5px;white-space:nowrap;
+    color:var(--lane-accent);background:#0b0d10d9;border:1px solid var(--lane-line);
+    font:700 8px/1 var(--mono-font);letter-spacing:.1em;opacity:0
+  }
+  .cursor-open,.cursor-select{display:none}
+  .lane-cursor[data-mode="open"] .cursor-mode,.lane-cursor[data-mode="select"] .cursor-mode{opacity:1}
+  .lane-cursor[data-mode="open"] .cursor-open,.lane-cursor[data-mode="select"] .cursor-select{display:block}
+}
+@media(max-width:700px){
+  .lane-picker{margin-top:12px;align-self:flex-start}
+  .lane-picker-menu{left:0;right:auto;width:min(264px,calc(100vw - 36px))}
+}
+@media(prefers-reduced-motion:reduce){
+  .lane-picker-menu{animation:none}
+  .lane-picker-chevron{transition:none}
+}
+
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .app-shell[data-lane="ops"] .cursor-frame{border-radius:3px;rotate:0deg}
+  .app-shell[data-lane="gtm"] .cursor-frame{border-radius:3px;rotate:45deg}
+  .app-shell[data-lane="data"] .cursor-frame{border-radius:2px;rotate:0deg}
+  .lane-cursor[data-mode="open"] .cursor-visual,.lane-cursor[data-mode="select"] .cursor-visual{color:var(--lane-accent)}
+  .lane-cursor[data-mode="open"] .cursor-orbit,.lane-cursor[data-mode="select"] .cursor-orbit{border-color:var(--lane-accent)}
+}
