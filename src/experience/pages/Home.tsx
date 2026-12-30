@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useLane } from '../../lanes/LaneContext'
 import { laneDetails } from '../../lanes/laneData'
+import { HeroFilmOverlay } from '../../cinema/CinematicMotion'
+import { BackgroundBeams } from '../../cinema/BackgroundBeams'
 
 const lanes = [
   { name: 'Product', prompt: 'Find the trade-off users can live with.', icon: 'product' },
@@ -148,6 +150,8 @@ export default function Home() {
         </div>
 
         <div className="hero-art" aria-label="Abstract BlackBox challenge dashboard">
+          <BackgroundBeams className="hero-beams" />
+          <HeroFilmOverlay />
           <div className="hero-scanline" aria-hidden="true" />
           <div className="orbit orbit-one" />
           <div className="orbit orbit-two" />

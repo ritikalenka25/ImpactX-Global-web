@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import Sim from './SimExperience';
 import './proof.css';
 import { LaneInsight } from '../lanes/LaneInsight';
+import ChallengeDial from '../rebirth/ChallengeDial';
 
 export { proofRoutes } from './routes';
 const pillars = ['Speed vs. Panic', 'Trade-off Clarity', 'Customer Trust Protection', 'Owner Accountability'];
@@ -65,7 +66,7 @@ function Challenge() {
         <h1>48-Hour Challenge</h1>
         <p className="pf-lede">Take on a timed crisis brief. Build a decision log for human review.</p>
       </div>
-      <div className="challenge-signal" aria-hidden="true"><span>CHALLENGE WINDOW</span><strong>48<span>H</span></strong><i>IMPACTX / BLACK BOX</i></div>
+      <ChallengeDial/>
     </header>
     <LaneInsight kind="brief"/>
     <section className="pf-panel challenge-path"><p className="pf-kicker">YOUR ENTRY PATH</p>

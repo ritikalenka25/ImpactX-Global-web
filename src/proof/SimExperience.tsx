@@ -17,6 +17,22 @@ const hub = import.meta.env.VITE_PROOF_WHATSAPP_URL || '';
 const registration = import.meta.env.VITE_PROOF_REGISTRATION_URL || '';
 type Participant = {name:string; email:string; whatsapp:string; track:string; updates:boolean};
 type Receipt = {id:string; timestamp:string; sent:boolean};
+type Draft = {version:1; lane:Lane; deadline:number; answers:string[]};
+const draftKey = 'impactx-sim-draft-v1';
+
+function readDraft(): Draft | null {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(draftKey) || 'null') as Draft | null;
+    if (value?.version === 1 && laneNames.includes(value.lane) && Number.isFinite(value.deadline) &&
+      value.deadline > Date.now() && Array.isArray(value.answers) && value.answers.length === prompts.length &&
+      value.answers.every(answer => typeof answer === 'string' && answer.length <= 700)) return value;
+    sessionStorage.removeItem(draftKey);
+  } catch { /* Storage is optional. */ }
+  return null;
+}
+function clearDraft() {
+  try { sessionStorage.removeItem(draftKey); } catch { /* Storage is optional. */ }
+}
 
 function clock(seconds: number) {
   return `${String(Math.floor(seconds / 60)).padStart(2,'0')}:${String(seconds % 60).padStart(2,'0')}`;
@@ -35,16 +51,29 @@ export default function SimExperience() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [availableDraft, setAvailableDraft] = useState<Draft | null>(readDraft);
+  const [resumeDraft, setResumeDraft] = useState(false);
+  const [saveDraft, setSaveDraft] = useState(false);
+  const [draftStored, setDraftStored] = useState(false);
+  const entryForm = useRef<HTMLFormElement>(null);
   const submitting = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const complete = answers.filter(a=>a.trim()).length;
+
+  useEffect(() => {
+    if (phase !== 'running' || !saveDraft) return;
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify({version:1, lane:sessionLane, deadline, answers} satisfies Draft));
+      setDraftStored(true);
+    } catch { setDraftStored(false); }
+  }, [phase, saveDraft, sessionLane, deadline, answers]);
 
   useEffect(() => {
     if (phase !== 'running') return;
     const tick = () => {
       const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       setRemaining(left);
-      if (!left && !submitting.current) setPhase('expired');
+      if (!left && !submitting.current) { clearDraft(); setPhase('expired'); }
     };
     tick();
     const timer = window.setInterval(tick, 250);
@@ -62,12 +91,20 @@ export default function SimExperience() {
   function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const selectedLane = form.get('track') as Lane;
+    if (resumeDraft && availableDraft && availableDraft.deadline <= Date.now()) {
+      clearDraft(); setAvailableDraft(null); setResumeDraft(false); setSaveDraft(false);
+      setError('The draft deadline has passed. You can start a new session.'); return;
+    }
+    const validDraft = resumeDraft && availableDraft && availableDraft.deadline > Date.now() ? availableDraft : null;
+    const selectedLane = validDraft?.lane || form.get('track') as Lane;
     setSessionLane(selectedLane); setLane(selectedLane);
     setParticipant({name:String(form.get('name')).trim(), email:String(form.get('email')).trim(),
       whatsapp:String(form.get('whatsapp')).trim(), track:String(form.get('track')), updates:form.get('updates') === 'on'});
-    setDeadline(Date.now() + duration * 1000);
-    setRemaining(duration); setError(''); setPhase('running');
+    if (!validDraft) clearDraft();
+    const end = validDraft?.deadline || Date.now() + duration * 1000;
+    setAnswers(validDraft?.answers || prompts.map(()=>''));
+    setDeadline(end); setRemaining(Math.ceil((end - Date.now()) / 1000));
+    setAvailableDraft(null); setResumeDraft(false); setError(''); setPhase('running');
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -86,6 +123,7 @@ export default function SimExperience() {
         if (!response.ok) throw new Error('Submission failed');
       }
       try { sessionStorage.setItem('impactx-sim-complete', JSON.stringify({id, timestamp, sent:Boolean(endpoint), lane:sessionLane})); } catch { /* The receipt remains available in this view. */ }
+      clearDraft();
       setReceipt({id, timestamp, sent:Boolean(endpoint)});
       setPhase('receipt');
     } catch {
@@ -95,6 +133,7 @@ export default function SimExperience() {
   }
 
   function reset() {
+    clearDraft(); setAvailableDraft(null); setResumeDraft(false); setSaveDraft(false); setDraftStored(false);
     setPhase('entry'); setParticipant(null); setDeadline(0); setRemaining(duration);
     setAnswers(prompts.map(()=>'')); setReceipt(null); setError(''); setCopied(false);
   }
@@ -124,15 +163,31 @@ export default function SimExperience() {
         </div>
         <div className="sim-clock-art" aria-hidden="true"><div className="sim-clock-ring"/><span><i className="sim-status-dot"/> DECISION WINDOW</span><strong>15:00</strong><small>CASE 001 / READY</small></div>
       </section>
-      <form className="sim-entry" onSubmit={start}>
+      {availableDraft && <aside className="sim-draft-banner">
+        <div><p className="pf-kicker">LOCAL DRAFT</p><strong>{availableDraft.lane} decision log</strong>
+          <p>Original deadline {new Date(availableDraft.deadline).toLocaleTimeString()}. Enter your details again to resume. Starting a new session replaces this draft.</p></div>
+        <div className="pf-actions"><button type="button" className="pf-secondary" onClick={()=>{
+          setResumeDraft(true); setSaveDraft(true); setLane(availableDraft.lane);
+          entryForm.current?.scrollIntoView({behavior:'smooth',block:'start'});
+        }}>Resume draft</button><button type="button" className="pf-secondary" onClick={()=>{
+          clearDraft(); setAvailableDraft(null); setResumeDraft(false); setSaveDraft(false);
+        }}>Discard draft</button></div>
+      </aside>}
+      <form className="sim-entry" ref={entryForm} onSubmit={start}>
         <div><p className="pf-kicker">01 / PARTICIPANT DETAILS</p><h2>Enter the simulation</h2><p>Complete your details to start the timer. Your answers are used for review when a submission endpoint is connected.</p></div>
         <div className="sim-entry-fields">
           <label>Full name<input name="name" required maxLength={100} autoComplete="name" /></label>
           <label>Email address<input name="email" type="email" required autoComplete="email" /></label>
           <label>WhatsApp number<input name="whatsapp" type="tel" required autoComplete="tel" placeholder="+91…" maxLength={25}/></label>
-          <label>Skill track<select name="track" value={lane} onChange={e=>setLane(e.target.value as Lane)}>{laneNames.map(t=><option key={t}>{t}</option>)}</select></label>
+          <label>Skill track<select name="track" value={resumeDraft && availableDraft ? availableDraft.lane : lane} disabled={resumeDraft}
+            onChange={e=>setLane(e.target.value as Lane)}>{laneNames.map(t=><option key={t}>{t}</option>)}</select></label>
+          {resumeDraft && <input type="hidden" name="track" value={availableDraft?.lane || lane}/>}
           <label className="sim-check"><input type="checkbox" name="updates"/> Send me ImpactX updates and newsletters (optional)</label>
+          <label className="sim-check"><input type="checkbox" checked={saveDraft} onChange={e=>setSaveDraft(e.target.checked)}/>
+            Save my decision log in this tab until the timer ends (optional)</label>
+          {resumeDraft && <p className="sim-notice">Resuming keeps the original deadline. Starting now will replace the previous draft.</p>}
           {!endpoint && <p className="sim-notice"><b>Sandbox Mode</b> · Practice details and answers stay in this browser.</p>}
+          {error && <p role="alert">{error}</p>}
           <button className="pf-primary">Start 15:00 simulation </button>
         </div>
       </form>
@@ -150,10 +205,18 @@ export default function SimExperience() {
         <form className="sim-log" onSubmit={submit}>
           <div className="sim-log-head"><p className="pf-kicker">02 / DECISION LOG</p><span>{complete} / 6 COMPLETE</span></div>
           <div className="sim-progress" aria-hidden="true"><i style={{width:`${complete / 6 * 100}%`}}/></div>
+          <nav className="sim-log-navigation" aria-label="Jump to decision">
+            {prompts.map(([label],i)=><button key={label} type="button" className={answers[i].trim() ? 'is-filled' : ''}
+              aria-label={`${i+1}. ${label}${answers[i].trim() ? ', complete' : ''}`} onClick={()=>{
+                const field = document.getElementById(`sim-answer-${i}`);
+                field?.focus({preventScroll:true}); field?.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+              }}>0{i+1}</button>)}
+          </nav>
           {prompts.map(([label,hint],i)=><label className="sim-answer" key={label}><span><b>0{i+1}</b> {label}</span>
-            <textarea required maxLength={700} rows={3} placeholder={hint} value={answers[i]} disabled={sending}
+            <textarea id={`sim-answer-${i}`} required maxLength={700} rows={3} placeholder={hint} value={answers[i]} disabled={sending}
               onChange={e=>setAnswers(old=>old.map((a,n)=>n===i ? e.target.value : a))}/></label>)}
-          <p className="sim-notice">Submitting locks this session. Your timestamp is captured at submission.</p>
+          <p className="sim-notice">Submitting locks this session. Your timestamp is captured at submission.
+            {saveDraft && (draftStored ? ' Draft saved in this tab.' : ' Tab storage is unavailable.')}</p>
           <button className="pf-primary" disabled={sending || !remaining}>{sending ? 'Submitting…' : <>Lock and submit decision log </>}</button>
           {error && <p role="alert">{error}</p>}
         </form>

@@ -62,3 +62,32 @@
 .pf-shell .sim-session-head h1{font-size:clamp(30px,4vw,58px);margin:5px 0}
 .sim-session-head .pf-kicker{margin:0}
 @media(max-width:520px){.pf-shell .sim-opening h1,.pf-shell .sim-session-head h1,.pf-shell .sim-result h1{font-size:clamp(42px,11vw,65px)}}
+
+/* Keep the opening headline legible within its column at every width. */
+.pf-shell .sim-opening h1 {
+  font-size: clamp(43px, 5.7vw, 88px);
+  line-height: .99;
+  letter-spacing: -.045em;
+  font-weight: 800;
+}
+.sim-opening h1 span { display: inline-block; }
+@media (max-width: 520px) {
+  .pf-shell .sim-opening h1 { font-size: clamp(40px, 10.5vw, 56px); }
+}
+.sim-draft-banner {
+  margin-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  padding: 18px 22px; border: 1px solid #d9ad7066; background: linear-gradient(110deg,#211c14,#14171b);
+}
+.sim-draft-banner .pf-kicker, .sim-draft-banner p { margin: 0; }
+.sim-draft-banner .pf-actions { margin: 0; }
+.sim-log-navigation { display: grid; grid-template-columns: repeat(6,1fr); gap: 5px; }
+.sim-log-navigation button {
+  padding: 9px 4px; cursor: pointer; border: 1px solid #41474f; background: #111418;
+  color: #c4c9d0; font: 700 11px monospace;
+}
+.sim-log-navigation button:hover, .sim-log-navigation button.is-filled {
+  border-color: #c6ff00; color: #c6ff00; background: #c6ff0010;
+}
+.sim-answer textarea { scroll-margin-top: 100px; }
+.sim-session-head { top: 72px; }
+@media (max-width: 520px) { .sim-session-head { top: 64px; } }
