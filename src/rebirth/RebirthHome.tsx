@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useLane } from '../lanes/LaneContext'
 import { LaneGlyph } from '../lanes/LaneGlyph'
 import { laneDetails, laneNames } from '../lanes/laneData'
@@ -54,9 +54,21 @@ export default function RebirthHome() {
         <div><p className="rebirth-kicker"><span>02</span> / BUILDER FOCUS</p><h2>Choose your <em>lens.</em></h2><p>Set your lane to shape the experience across ImpactX.</p></div>
         <div className="lens-console">
           <div className="lens-tabs" role="group" aria-label="Builder lane">
-            {laneNames.map(name => <button key={name} type="button" aria-pressed={lane===name} onClick={()=>setLane(name)}><LaneGlyph lane={name}/>{name}</button>)}
+            {laneNames.map(name => <button key={name} type="button" aria-pressed={lane===name} onClick={()=>setLane(name)}>
+              {lane===name && <motion.span className="lens-active-surface" layoutId="lens-active-surface"
+                transition={reduce?{duration:0}:{type:'spring',stiffness:380,damping:32}}/>}
+              <LaneGlyph lane={name}/><span>{name}</span>
+            </button>)}
           </div>
-          <div className="lens-quote" key={lane} aria-live="polite"><span aria-hidden="true">“</span><p>{laneDetails[lane].prompt}</p></div>
+          <div aria-live="polite"><AnimatePresence mode="wait" initial={false}>
+            <motion.div className="lens-detail" key={lane} initial={reduce?false:{opacity:0,y:10,filter:'blur(4px)'}}
+              animate={{opacity:1,y:0,filter:'blur(0px)'}} exit={reduce?{opacity:0}:{opacity:0,y:-7}}
+              transition={{duration:reduce?0:.28}}>
+              <div className="lens-quote"><span aria-hidden="true">“</span><p>{laneDetails[lane].prompt}</p></div>
+              <p className="lens-briefing">{laneDetails[lane].briefing}</p>
+              <Link className="rebirth-link" to="/sim/15-min">Open {lane} simulation</Link>
+            </motion.div>
+          </AnimatePresence></div>
         </div>
       </div>
     </section>

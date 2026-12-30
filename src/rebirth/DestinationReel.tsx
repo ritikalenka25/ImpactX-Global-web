@@ -106,9 +106,16 @@ export default function DestinationReel() {
         onClickCapture={event=>{if(suppressClick.current){event.preventDefault();event.stopPropagation();suppressClick.current=false}}}>
         {destinations.map(([title,subtitle,path,theme],i)=><div key={path} data-index={i} className={`native-slide film-slide-${theme} ${active===i?'is-current':''}`}>
           <Link to={path} className="film-reel-card" draggable={false} onDragStart={event=>event.preventDefault()}
+            onPointerEnter={event=>{
+              if(event.pointerType!=='mouse') return
+              const box=event.currentTarget.getBoundingClientRect()
+              const x=event.clientX-box.left-box.width/2, y=event.clientY-box.top-box.height/2
+              event.currentTarget.style.setProperty('--entry-x',Math.abs(x/box.width)>Math.abs(y/box.height)?`${Math.sign(x)*110}%`:'0%')
+              event.currentTarget.style.setProperty('--entry-y',Math.abs(x/box.width)>Math.abs(y/box.height)?'0%':`${Math.sign(y)*110}%`)
+            }}
             onFocus={event=>{if(event.currentTarget.matches(':focus-visible')) center(i)}}>
             <div className="film-card-top"><span>IMPACTX / 2027</span><span>0{i+1}</span></div>
-            <DestinationIllustration theme={theme}/>
+            <div className="reel-art-window"><DestinationIllustration theme={theme}/></div>
             <div className="reel-card-copy"><small>DESTINATION / 0{i+1}</small><strong>{title}</strong><span>{subtitle}</span><b className="reel-open">Open page <span aria-hidden="true">↗</span></b></div>
           </Link>
         </div>)}

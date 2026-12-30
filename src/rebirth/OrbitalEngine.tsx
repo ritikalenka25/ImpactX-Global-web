@@ -1,4 +1,4 @@
-import { useMemo, useRef, type PointerEvent } from 'react'
+import { useMemo, useRef, useState, type PointerEvent } from 'react'
 import ImpactMark from './ImpactMark'
 
 // A projected torus mesh drawn locally. No external images or render services.
@@ -21,6 +21,7 @@ function project(u: number, v: number) {
 
 export default function OrbitalEngine() {
   const stage = useRef<HTMLDivElement>(null)
+  const [mode, setMode] = useState<'surface'|'wireframe'>('surface')
   const mesh = useMemo(() => {
     const curves: { d: string; depth: number; key: string }[] = []
     const curve = (points: readonly (readonly [number, number, number])[], key: string) => ({
@@ -66,7 +67,8 @@ export default function OrbitalEngine() {
     stage.current?.style.removeProperty('--light-x')
     stage.current?.style.removeProperty('--light-y')
   }
-  return <div className="engine-stage" onPointerMove={move} onPointerLeave={reset} ref={stage} aria-hidden="true">
+  return <div className="engine-viewer">
+    <div className="engine-stage" data-mode={mode} onPointerMove={move} onPointerLeave={reset} ref={stage} aria-hidden="true">
     <div className="engine-halo" />
     <svg className="engine-svg" viewBox="0 0 640 560" fill="none">
       <defs>
@@ -103,5 +105,11 @@ export default function OrbitalEngine() {
     </svg>
     <span className="engine-note engine-note-top"><i/> LIVE SIMULATION</span>
     <span className="engine-note engine-note-bottom">IX / FIELD MODEL <b>001</b></span>
+    </div>
+    <div className="engine-modes" role="group" aria-label="Field model view">
+      <span>MODEL VIEW</span>
+      {(['surface','wireframe'] as const).map(view=><button key={view} type="button" aria-pressed={mode===view}
+        onClick={()=>setMode(view)}>{view==='surface'?'Surface':'Wireframe'}</button>)}
+    </div>
   </div>
 }

@@ -592,6 +592,30 @@ html { scroll-behavior: smooth; }
   .engine-scan-lines { display: none; }
   .film-sequence-camera { transform: none !important; }
 }
+
+/* Interactive field model and shared lane selection surface. */
+.engine-viewer { min-width: 0; }
+.engine-stage .engine-surface { transition: opacity .55s var(--rb-ease); }
+.engine-stage[data-mode=wireframe] .engine-surface { opacity: 0; }
+.engine-modes { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: -12px 3% 0; }
+.engine-modes > span { margin-right: 6px; color: var(--rb-muted); font: 700 10px var(--mono-font,monospace); letter-spacing: .1em; }
+.engine-modes button { padding: 7px 10px; border: 1px solid var(--rb-rule); background: #11141a; color: var(--rb-paper); cursor: pointer; font: 700 11px var(--heading-font,sans-serif); }
+.engine-modes button[aria-pressed=true] { border-color: var(--rb-gold); color: var(--rb-gold); background: #d9ad7014; }
+.lens-tabs button { position: relative; isolation: isolate; overflow: hidden; }
+.lens-tabs button[aria-pressed=true] { background: #ffffff05; color: #111608; border-color: var(--rb-lime); }
+.lens-active-surface { position: absolute; inset: 0; z-index: -1; background: var(--rb-lime); }
+.lens-detail .lens-briefing { color: var(--rb-muted); line-height: 1.6; margin: 10px 0; }
+.lens-detail .rebirth-link { margin-top: 4px; }
+.reel-art-window { position: relative; overflow: hidden; }
+.reel-art-window::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(115deg,transparent 20%,#e1bd8033 50%,transparent 80%);
+  transform: translate(var(--entry-x,110%),var(--entry-y,0%)); transition: transform .65s var(--rb-ease),opacity .3s;
+}
+.film-reel-card:hover .reel-art-window::after { transform: translate(0,0); opacity: 1; }
+@media(prefers-reduced-motion:reduce) {
+  .engine-stage .engine-surface,.reel-art-window::after { transition: none; }
+}
 @media(max-width:650px) {
   .intro-film-copy { width: 100%; }
   .intro-film-art { opacity: .35; inset: 10% -20% 10% 30%; }

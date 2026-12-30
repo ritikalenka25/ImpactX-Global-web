@@ -54,6 +54,20 @@ try {
   const navigationResult = await send('Page.navigate', {url:base})
   try { await until(() => evaluate("!!document.querySelector('.native-reel')"), 'home carousel') }
   catch (error) { console.error('Page diagnostic', navigationResult, await evaluate("({url:location.href, state:document.readyState, html:document.documentElement.outerHTML.slice(0,1800)})"), errors); throw error }
+  await evaluate("document.querySelector('.engine-modes button:nth-of-type(2)').click()")
+  await until(()=>evaluate("document.querySelector('.engine-stage')?.dataset.mode === 'wireframe'"),'model view')
+  await evaluate("document.querySelector('.engine-modes button:first-of-type').click()")
+  await evaluate("document.querySelector('.command-trigger').click()")
+  await until(()=>evaluate("!!document.querySelector('.command-dialog[open]')"),'page search')
+  await evaluate(`(() => {const el=document.querySelector('.command-search input');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,'rubric');
+    el.dispatchEvent(new Event('input',{bubbles:true}));})()`)
+  await until(()=>evaluate("document.querySelectorAll('.command-option').length === 1"),'filtered page search')
+  await evaluate("document.querySelector('.command-option').click()")
+  await until(()=>evaluate("location.pathname === '/proof/black-box-rubric'"),'search navigation')
+  await send('Page.navigate',{url:base})
+  await until(()=>evaluate("!!document.querySelector('.native-reel')"),'return to home')
+  console.log('PASS model views and searchable navigation')
   if (process.env.CAPTURE_PREFIX) {
     await sleep(1200)
     const shot = await send('Page.captureScreenshot', {format:'png'})

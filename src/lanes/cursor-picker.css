@@ -103,6 +103,28 @@
   body:has(dialog[open]) .lane-cursor { display:none; }
 }
 @keyframes reticle-turn { to { transform:rotate(360deg); } }
+
+/* The pointer tip marks the actual click position. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .cursor-pointer {
+    position:absolute;left:-2px;top:-1.5px;width:26px;height:32px;
+    color:var(--lane-accent);pointer-events:none;filter:drop-shadow(0 2px 3px #0009);
+    transition:color .18s ease;
+  }
+  .cursor-arrow { display:block;width:26px;height:32px;overflow:visible; }
+  .cursor-badge {
+    position:absolute;left:17px;top:23px;display:none;place-items:center;
+    width:13px;height:13px;border:1px solid var(--lane-accent);border-radius:4px;
+    background:#101318;color:var(--lane-accent);
+  }
+  .cursor-badge svg { width:9px;height:9px; }
+  .lane-cursor:is([data-mode=open],[data-mode=select],[data-mode=drag]) .cursor-badge { display:grid; }
+  .lane-cursor .cursor-mode { display:none!important; }
+  .lane-cursor[data-mode=open] .cursor-badge svg,.lane-cursor[data-mode=drag] .cursor-badge svg { display:none; }
+  .lane-cursor[data-mode=open] .cursor-badge::after { content:'↗';font:700 11px/1 sans-serif; }
+  .lane-cursor[data-mode=drag] .cursor-badge::after { content:'↔';font:700 11px/1 sans-serif; }
+  .lane-cursor .cursor-pulse { width:25px;height:25px;left:2px;top:2px; }
+}
 @media(max-width:700px){
   .lane-picker{margin-top:12px;align-self:flex-start}
   .lane-picker-menu{left:0;right:auto;width:min(264px,calc(100vw - 36px))}

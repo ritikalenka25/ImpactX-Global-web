@@ -101,6 +101,29 @@
 }
 :is(.film-reel-card,.credential-card,.story-card)[data-spotlight]::after { opacity: 1; }
 
+/* Searchable page navigation. */
+.command-trigger { display:inline-flex;align-items:center;gap:6px;padding:8px 9px;border:1px solid #ffffff25;background:#ffffff06;color:#d5d4ce;cursor:pointer; }
+.command-trigger:hover { border-color:#d9ad70;color:#fff; }
+.command-trigger svg { width:16px;height:16px; }
+.command-trigger kbd { color:#aaa69d;font:700 9px monospace; }
+.command-dialog { position:fixed;inset:0;margin:auto;width:min(520px,calc(100vw - 32px));max-width:none;max-height:min(680px,85svh);padding:0;border:1px solid #d9ad7060;background:#111419;color:#f3f0e9;box-shadow:0 24px 90px #000a; }
+.command-dialog::backdrop { background:#050608b8;backdrop-filter:blur(6px); }
+.command-inner { display:flex;flex-direction:column;max-height:min(680px,85svh); }
+.command-search { display:flex;gap:8px;padding:14px;border-bottom:1px solid #ffffff20; }
+.command-search input { flex:1;min-width:0;background:#1b1e24;border:1px solid #ffffff30;color:#fff;padding:12px;font:inherit;font-size:16px;line-height:1.4; }
+.command-search button { background:transparent;border:1px solid #ffffff30;color:#ddd;padding:0 9px;cursor:pointer;font:700 10px monospace; }
+.command-heading,.command-footer { margin:0;padding:12px 16px;color:#bdb7aa;font:700 10px monospace;letter-spacing:.1em; }
+.command-results { overflow:auto;padding:0 8px; }
+.command-option { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid transparent;cursor:pointer; }
+.command-option[aria-selected=true] { background:#c6ff0010;border-color:#c6ff0050; }
+.command-option span { display:grid;gap:3px; }
+.command-option strong { font-size:14px; }
+.command-option small,.command-empty { color:#b4b9c2;font-size:12px; }
+.command-option b { color:#c6ff00; }
+.command-footer { display:flex;justify-content:space-between;border-top:1px solid #ffffff20; }
+.command-empty { padding:12px; }
+@media(max-width:1000px) { .command-trigger kbd { display:none; } }
+
 @media (prefers-reduced-motion: reduce) {
   .roll-label > span { transition: none; }
   .main-nav a:hover .roll-label > span, .main-nav a:focus-visible .roll-label > span { transform: none; }
