@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { Link } from 'react-router'
 
 // Sticky visual sequence adapted from Aceternity Sticky Scroll Reveal.
@@ -40,6 +40,10 @@ export default function ProofScenes() {
   const reduce = useReducedMotion()
   const {scrollYProgress} = useScroll({target:ref,offset:['start center','end center']})
   const beam = useSpring(scrollYProgress,{stiffness:180,damping:32})
+  // Camera depth follows the reader through the sticky sequence.
+  const cameraScale = useTransform(scrollYProgress,[0,.2,.8,1],[.91,1,1,.94])
+  const cameraTilt = useTransform(scrollYProgress,[0,.2,.8,1],[12,0,0,-8])
+  const cameraY = useTransform(scrollYProgress,[0,.2,.8,1],[32,0,0,-18])
   useEffect(()=>{
     let observer: IntersectionObserver
     const observe = () => {
@@ -75,7 +79,9 @@ export default function ProofScenes() {
         </article>)}
       </div>
       <div className="film-sequence-stage">
-        <AnimatePresence mode="wait" initial={false}><SceneVisual key={active} index={active}/></AnimatePresence>
+        <motion.div className="film-sequence-camera" style={reduce?undefined:{scale:cameraScale,rotateX:cameraTilt,y:cameraY,transformPerspective:1000}}>
+          <AnimatePresence mode="wait" initial={false}><SceneVisual key={active} index={active}/></AnimatePresence>
+        </motion.div>
         <div className="visual-pagination" aria-label="Proof sequence scenes">
           {scenes.map((scene,i)=><button key={i} type="button" aria-label={'View '+scene.title} aria-current={active===i?'step':undefined}
             onClick={()=>items.current[i]?.scrollIntoView({behavior:reduce?'instant':'smooth',block:'center'})}>0{i+1}</button>)}

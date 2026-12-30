@@ -26,6 +26,11 @@
   22% { opacity: .75; }
   to { transform: translateX(110%); opacity: 0; }
 }
+.film-cut-label {
+  position: absolute; left: clamp(20px,4vw,64px); bottom: 9vh; display: flex; align-items: center; gap: 9px;
+  color: #e7c68c; font: 700 10px ui-monospace,monospace; letter-spacing: .14em;
+}
+.film-cut-label i { width: 6px; height: 6px; background: #c6ff00; border-radius: 50%; }
 .hero-art .hero-beams {
   position: absolute;
   inset: 0;
@@ -82,7 +87,24 @@
 }
 .app-shell .page-preview { transition: transform .5s cubic-bezier(.16, 1, .3, 1), opacity .4s ease, box-shadow .5s ease; }
 
+/* Stagger-free rolling labels keep navigation immediately readable. */
+.roll-label { display: inline-block; overflow: hidden; height: 1.25em; line-height: 1.25; vertical-align: middle; }
+.roll-label > span { display: block; transition: transform .38s cubic-bezier(.16,1,.3,1); }
+.main-nav a:hover .roll-label > span, .main-nav a:focus-visible .roll-label > span { transform: translateY(-100%); }
+
+/* Pointer lighting is purely decorative and never intercepts card links. */
+:is(.film-reel-card,.credential-card,.story-card) { position: relative; }
+:is(.film-reel-card,.credential-card,.story-card)::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(240px circle at var(--spot-x,50%) var(--spot-y,50%),#d9ad7026,transparent 72%);
+  transition: opacity .35s ease;
+}
+:is(.film-reel-card,.credential-card,.story-card)[data-spotlight]::after { opacity: 1; }
+
 @media (prefers-reduced-motion: reduce) {
+  .roll-label > span { transition: none; }
+  .main-nav a:hover .roll-label > span, .main-nav a:focus-visible .roll-label > span { transform: none; }
+  :is(.film-reel-card,.credential-card,.story-card)::after { display: none; }
   .film-progress, .film-cut, .hero-film-overlay, .hero-beams { display: none; }
   [data-cinema-reveal] { opacity: 1; translate: none; clip-path: none; animation: none; }
   .home-hero .hero-copy, .home-hero .hero-art { animation: none; }

@@ -14,16 +14,20 @@ function Character({char, index, center, progress}: {char: string; index: number
 export default function KineticStatement() {
   const ref = useRef<HTMLElement>(null)
   const {scrollYProgress} = useScroll({target: ref, offset: ['start end','center center']})
+  const reduce = useReducedMotion()
+  const tilt = useTransform(scrollYProgress,[0,1],[14,0])
+  const rise = useTransform(scrollYProgress,[0,1],[36,0])
+  const rule = useTransform(scrollYProgress,[0,1],[.12,1])
   const text = 'Decisions are the evidence.'
   return <section ref={ref} className="kinetic-statement" aria-label={text}>
     <div className="rebirth-frame">
       <p className="rebirth-kicker"><span>IX</span> / THE PROOF PRINCIPLE</p>
-      <h2 aria-label={text}>{text.split(' ').map((word,w)=>{
+      <motion.h2 aria-label={text} style={reduce?undefined:{rotateX:tilt,y:rise,transformPerspective:900}}>{text.split(' ').map((word,w)=>{
         const offset = text.split(' ').slice(0,w).reduce((n,part)=>n+part.length+1,0)
         return <span className="kinetic-word" key={word} aria-hidden="true">{word.split('').map((char,i)=>
           <Character key={i} char={char} index={offset+i} center={Math.floor(text.length/2)} progress={scrollYProgress}/>)}</span>
-      })}</h2>
-      <div className="statement-rule" aria-hidden="true"><i/><span>IMPACTX PROOF</span></div>
+      })}</motion.h2>
+      <div className="statement-rule" aria-hidden="true"><motion.i style={reduce?undefined:{scaleX:rule,transformOrigin:'left'}}/><span>IMPACTX PROOF</span></div>
     </div>
   </section>
 }

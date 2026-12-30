@@ -84,6 +84,25 @@
   .lane-cursor[data-mode="open"] .cursor-mode,.lane-cursor[data-mode="select"] .cursor-mode{opacity:1}
   .lane-cursor[data-mode="open"] .cursor-open,.lane-cursor[data-mode="select"] .cursor-select{display:block}
 }
+
+/* Precision reticle with a lane badge and distinct interaction states. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .lane-cursor .cursor-visual { width:48px;height:48px;color:var(--lane-accent); }
+  .cursor-reticle { position:absolute;inset:0;width:48px;height:48px;overflow:visible;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--lane-accent),transparent 60%)); }
+  .reticle-rotor { transform-origin:24px 24px;animation:reticle-turn 16s linear infinite; }
+  .reticle-brackets { opacity:.65; }
+  .lane-cursor .cursor-glyph { position:absolute;top:0;left:37px;width:12px;height:12px;opacity:1; }
+  .lane-cursor:is([data-mode=open],[data-mode=select],[data-mode=drag]) .cursor-visual { scale:1.13;color:var(--lane-accent); }
+  .lane-cursor[data-mode=select] .reticle-brackets { stroke-width:2;opacity:1; }
+  .lane-cursor[data-mode=drag] .cursor-visual { scale:1.25 .8; }
+  .lane-cursor[data-mode=drag] .cursor-mode,.lane-cursor[data-mode=drag] .cursor-drag { display:block; }
+  .cursor-drag { display:none; }
+  .lane-cursor .cursor-mode { top:26px;left:25px;border-color:var(--lane-accent); }
+  body.has-lane-cursor:has(dialog[open]) { cursor:auto!important; }
+  body.has-lane-cursor:has(dialog[open]) * { cursor:revert!important; }
+  body:has(dialog[open]) .lane-cursor { display:none; }
+}
+@keyframes reticle-turn { to { transform:rotate(360deg); } }
 @media(max-width:700px){
   .lane-picker{margin-top:12px;align-self:flex-start}
   .lane-picker-menu{left:0;right:auto;width:min(264px,calc(100vw - 36px))}

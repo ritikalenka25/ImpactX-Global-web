@@ -6,6 +6,7 @@ import { LaneSwitcher } from './lanes/LaneSwitcher';
 import { LaneCursor } from './lanes/LaneCursor';
 import CinematicMotion from './cinema/CinematicMotion';
 import ScrollDirector from './cinema/ScrollDirector';
+import PointerLight, { RollLabel } from './cinema/PointerLight';
 import FilmNavigation from './cinema/FilmNavigation';
 import ImpactMark from './rebirth/ImpactMark';
 import { routeTitles, routeFaqs } from './proof/metadata';
@@ -34,7 +35,7 @@ function Header() {
   return <header className="site-header"><div className="header-inner"><Brand/>
     <button className={`menu-toggle${open ? ' is-open' : ''}`} aria-label="Toggle navigation" aria-expanded={open} onClick={()=>setOpen(!open)}><span/><span/></button>
     <nav className={`main-nav${open ? ' is-open' : ''}`} aria-label="Main navigation">
-      <NavLink to="/" end>Home</NavLink><NavLink to="/black-box">Black Box</NavLink><NavLink to="/scorecards">Scorecard</NavLink><NavLink to="/chapter-1">Chapter 1</NavLink><LaneSwitcher/><Link className="nav-cta" to="/sim/15-min">Enter the sim </Link>
+      <NavLink to="/" end><RollLabel>Home</RollLabel></NavLink><NavLink to="/black-box"><RollLabel>Black Box</RollLabel></NavLink><NavLink to="/scorecards"><RollLabel>Scorecard</RollLabel></NavLink><NavLink to="/chapter-1"><RollLabel>Chapter 1</RollLabel></NavLink><LaneSwitcher/><Link className="nav-cta" to="/sim/15-min">Enter the sim </Link>
     </nav></div></header>;
 }
 function ProofRoute() { const path = useLocation().pathname.replace(/\/$/,''); return <Proof path={path}/>; }
@@ -72,7 +73,7 @@ function Layout() {
     document.head.append(script);
     return () => script.remove();
   }, [location.pathname]);
-  return <div className="app-shell" data-lane={lane.toLowerCase()}><LaneCursor/><FilmNavigation/>{!/^\/(chapter-1|stories|our-story|testimonials)(\/|$)/.test(location.pathname) && <div key={lane} className="lane-atmosphere" aria-hidden="true"/>}<a className="skip-link" href="#main-content">Skip to content</a><Header/>
+  return <div className="app-shell" data-lane={lane.toLowerCase()}><LaneCursor/><PointerLight/><FilmNavigation/>{!/^\/(chapter-1|stories|our-story|testimonials)(\/|$)/.test(location.pathname) && <div key={lane} className="lane-atmosphere" aria-hidden="true"/>}<a className="skip-link" href="#main-content">Skip to content</a><Header/>
     <ScrollDirector/><CinematicMotion/><main id="main-content" data-route={location.pathname}><RouteSlate/><Suspense fallback={<div className="route-loading"/>}><Routes>
       <Route path="/" element={<Home/>}/><Route path="/chapter-1" element={<Chapter/>}/><Route path="/stories" element={<Stories/>}/><Route path="/stories/:id" element={<Stories/>}/>
       {proofRoutes.filter(p=>p !== '/chapter-1').map(p=><Route key={p} path={p} element={<ProofRoute/>}/>)}

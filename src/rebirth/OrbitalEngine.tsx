@@ -57,10 +57,14 @@ export default function OrbitalEngine() {
     const box = event.currentTarget.getBoundingClientRect()
     stage.current?.style.setProperty('--tilt-x', `${((event.clientY - box.top) / box.height - .5) * -9}deg`)
     stage.current?.style.setProperty('--tilt-y', `${((event.clientX - box.left) / box.width - .5) * 11}deg`)
+    stage.current?.style.setProperty('--light-x', `${(event.clientX-box.left)/box.width*100}%`)
+    stage.current?.style.setProperty('--light-y', `${(event.clientY-box.top)/box.height*100}%`)
   }
   const reset = () => {
     stage.current?.style.setProperty('--tilt-x', '0deg')
     stage.current?.style.setProperty('--tilt-y', '0deg')
+    stage.current?.style.removeProperty('--light-x')
+    stage.current?.style.removeProperty('--light-y')
   }
   return <div className="engine-stage" onPointerMove={move} onPointerLeave={reset} ref={stage} aria-hidden="true">
     <div className="engine-halo" />
@@ -71,6 +75,8 @@ export default function OrbitalEngine() {
         <pattern id="engine-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#afb2c2" strokeOpacity=".14" strokeWidth=".7"/></pattern>
         <radialGradient id="engine-mask"><stop stopColor="white"/><stop offset="1" stopColor="white" stopOpacity="0"/></radialGradient>
         <mask id="engine-grid-mask"><rect width="640" height="560" fill="url(#engine-mask)"/></mask>
+        <linearGradient id="engine-scan-gradient"><stop stopColor="white" stopOpacity="0"/><stop offset=".5" stopColor="white"/><stop offset="1" stopColor="white" stopOpacity="0"/></linearGradient>
+        <mask id="engine-scan-mask"><rect className="engine-scan-band" x="-240" y="0" width="220" height="560" fill="url(#engine-scan-gradient)"/></mask>
       </defs>
       <rect width="640" height="560" fill="url(#engine-field)"/>
       <rect width="640" height="560" fill="url(#engine-grid)" mask="url(#engine-grid-mask)"/>
@@ -85,6 +91,9 @@ export default function OrbitalEngine() {
       </g>
       <g stroke="url(#engine-wire)" strokeWidth=".7" opacity=".68">
         {mesh.map(line => <path key={line.key} d={line.d} opacity={Math.max(.13, Math.min(.92, .46 + line.depth * .34))}/>)}
+      </g>
+      <g className="engine-scan-lines" stroke="#f8dca3" strokeWidth="1.7" mask="url(#engine-scan-mask)" opacity=".9">
+        {mesh.map(line=><path key={line.key} d={line.d}/>)}
       </g>
       <g className="engine-center">
         <circle cx="320" cy="280" r="53" stroke="#d9ad70" strokeOpacity=".28" strokeDasharray="2 5"/>

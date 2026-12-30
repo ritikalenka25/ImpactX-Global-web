@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, writeFile, rm, mkdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -59,6 +59,18 @@ try {
     const shot = await send('Page.captureScreenshot', {format:'png'})
     await writeFile(`${process.env.CAPTURE_PREFIX}-home.png`, Buffer.from(shot.data,'base64'))
   }
+  await evaluate("document.querySelector('.film-launch').click()")
+  await until(()=>evaluate("!!document.querySelector('.director-dialog[open]')"),'opening film')
+  await evaluate("document.querySelector('.director-timeline button:nth-child(3)').click()")
+  await until(()=>evaluate("!!document.querySelector('.director-shot-2')"),'film scene navigation')
+  await sleep(750)
+  if (process.env.CAPTURE_PREFIX) {
+    const shot=await send('Page.captureScreenshot',{format:'png'})
+    await writeFile(`${process.env.CAPTURE_PREFIX}-film.png`,Buffer.from(shot.data,'base64'))
+  }
+  await evaluate("document.querySelector('.director-dialog [aria-label=\"Close intro\"]').click()")
+  await until(()=>evaluate("!document.querySelector('.director-dialog')?.open"),'close film')
+  console.log('PASS opening film, scene navigation and close')
   const locate = async selector => {
     await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'center',behavior:'instant'})`)
     await sleep(350)
@@ -67,6 +79,9 @@ try {
   const mouse = (type, p, extra={}) => send('Input.dispatchMouseEvent', {type,x:p.x,y:p.y,...extra})
   const card = '.native-slide[data-index="0"] a'
   let p = await locate(card)
+  await mouse('mouseMoved',p)
+  await until(()=>evaluate("document.querySelector('.lane-cursor')?.dataset.mode === 'open' && document.body.classList.contains('has-lane-cursor')"),'link reticle')
+  console.log('PASS custom link reticle')
   await mouse('mousePressed',p,{button:'left',clickCount:1})
   await mouse('mouseReleased',p,{button:'left',clickCount:1})
   await until(() => evaluate("location.pathname === '/black-box'"), 'click opens Black Box')
@@ -76,6 +91,7 @@ try {
   p = await locate(card)
   await mouse('mousePressed',p,{button:'left',clickCount:1})
   for (let i=1;i<=12;i++) await mouse('mouseMoved',{x:p.x-i*24,y:p.y},{button:'left',buttons:1})
+  assert.equal(await evaluate("document.querySelector('.lane-cursor')?.dataset.mode"),'drag')
   await mouse('mouseReleased',{x:p.x-288,y:p.y},{button:'left',clickCount:1})
   await sleep(800)
   assert.equal(await evaluate('location.pathname'), '/')
@@ -92,6 +108,17 @@ try {
   await sleep(850)
   assert.equal(await evaluate("document.querySelector('.native-slide.is-current')?.dataset.index"),'3')
   console.log('PASS keyboard navigation centers the next card')
+  await send('Page.navigate',{url:base+'/scorecards'})
+  await until(()=>evaluate("!!document.querySelector('.credential-export button')"),'scorecard sample')
+  const downloads = join(profile,'downloads'); await mkdir(downloads,{recursive:true})
+  await send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:downloads})
+  await evaluate("document.querySelector('.credential-export button').click()")
+  const png = await until(async()=>{
+    const bytes=await readFile(join(downloads,'impactx-fictional-sample-memo.png'))
+    return bytes.length>1000 ? bytes : null
+  },'sample PNG download')
+  assert.equal(png.subarray(1,4).toString(),'PNG')
+  console.log('PASS fictional sample PNG export')
   await send('Page.navigate',{url:base+'/sim/15-min'})
   await until(()=>evaluate("!!document.querySelector('.sim-entry')"),'simulation entry')
   if (await evaluate("!!document.querySelector('.sim-notice') && document.body.innerText.includes('Sandbox Mode')")) {
@@ -152,6 +179,20 @@ try {
   const widths = await evaluate("({viewport:innerWidth,document:document.documentElement.scrollWidth})")
   assert.ok(widths.document <= widths.viewport + 1, `Horizontal page overflow: ${JSON.stringify(widths)}`)
   console.log('PASS mobile page has no horizontal overflow')
+  if (process.env.CHECK_LAYOUTS === '1') {
+    const paths=['/','/black-box','/sim/15-min','/scorecards','/chapter-1','/stories',
+      '/proof/6-line-decision-log','/proof/black-box-rubric','/case-studies/checkout-crisis-teardown','/sponsors']
+    for (const width of [320,768,1024,1440]) {
+      await send('Emulation.setDeviceMetricsOverride',{width,height:850,deviceScaleFactor:1,mobile:false})
+      for (const path of paths) {
+        await send('Page.navigate',{url:base+path})
+        await until(()=>evaluate(`location.pathname === ${JSON.stringify(path)} && !!document.querySelector('main h1')`),path)
+        const size=await evaluate("({viewport:innerWidth,document:document.documentElement.scrollWidth})")
+        assert.ok(size.document <= size.viewport + 1,`${path} at ${width}: ${JSON.stringify(size)}`)
+      }
+      console.log(`PASS all route widths at ${width}px`)
+    }
+  }
   if (process.env.SCREENSHOT_PATH) {
     const shot = await send('Page.captureScreenshot', {format:'png'})
     await writeFile(process.env.SCREENSHOT_PATH, Buffer.from(shot.data,'base64'))

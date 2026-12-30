@@ -2,6 +2,13 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router'
 import './cinema.css'
 
+const sceneLabels: Record<string,string> = {
+  '/':'Chapter 02', '/black-box':'Black Box', '/sim/15-min':'Crisis Simulation',
+  '/scorecards':'Scorecards', '/chapter-1':'Chapter 1 Archive', '/stories':'Impact Stories',
+  '/proof/6-line-decision-log':'Decision Log', '/proof/black-box-rubric':'Review Rubric',
+  '/case-studies/checkout-crisis-teardown':'Crisis Teardown', '/sponsors':'Sponsors',
+}
+
 // Motion is progressive enhancement. Content remains visible without JavaScript.
 export default function CinematicMotion() {
   const { pathname } = useLocation()
@@ -76,7 +83,9 @@ export default function CinematicMotion() {
 
   return <>
     <div className="film-progress" aria-hidden="true"><i /></div>
-    <div key={pathname} className="film-cut" aria-hidden="true" />
+    <div key={pathname} className="film-cut" aria-hidden="true">
+      <span className="film-cut-label"><i/> IMPACTX / {sceneLabels[pathname] || 'Student Story'}</span>
+    </div>
   </>
 }
 
