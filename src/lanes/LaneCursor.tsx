@@ -89,12 +89,16 @@ export function LaneCursor() {
   }, [])
 
   return <div ref={cursor} className="lane-cursor" aria-hidden="true" data-visible="false" data-mode="idle">
-    <span className="cursor-pointer">
-      <svg className="cursor-arrow" viewBox="0 0 26 32" fill="none">
-        <path d="M2 1.5 23 19.5l-9.4.8 4.8 9.1-4.7 2-4.5-9.8-7.2 6.1z" fill="#f5f2e9" stroke="#12151b" strokeWidth="1.8" strokeLinejoin="round"/>
-        <path d="M4.7 7v15.8l5.7-5.1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <span className="cursor-visual">
+      <svg className="cursor-reticle" viewBox="0 0 48 48" fill="none">
+        <g className="reticle-rotor" stroke="currentColor" strokeWidth="1.2">
+          <path d="M8 19a17 17 0 0 1 11-11m10 0a17 17 0 0 1 11 11m0 10a17 17 0 0 1-11 11m-10 0A17 17 0 0 1 8 29"/>
+          <path d="M24 4v5m0 30v5M4 24h5m30 0h5" strokeWidth="1.5"/>
+        </g>
+        <path className="reticle-brackets" d="M13 17v-4h4m14 0h4v4m0 14v4h-4m-14 0h-4v-4" stroke="currentColor" strokeWidth="1.2"/>
+        <path d="m24 20 4 4-4 4-4-4z" fill="currentColor"/>
       </svg>
-      <span className="cursor-badge"><LaneGlyph lane={lane}/></span>
+      <LaneGlyph lane={lane} className="cursor-glyph"/>
     </span>
     <span ref={pulse} className="cursor-pulse"/>
     <span className="cursor-mode"><span className="cursor-open">LINK</span><span className="cursor-select">ACTION</span><span className="cursor-drag">DRAG</span></span>
